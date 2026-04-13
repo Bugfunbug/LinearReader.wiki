@@ -1,4 +1,4 @@
-LinearReader Wiki
+**LinearReader Wiki**
 
 ***
 

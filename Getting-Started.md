@@ -9,7 +9,7 @@ Depending on the size of the world, the conversion from `.mca` to `.linear` may 
 # Preexisting Worlds
 As was just said, when a preexisting world is first launched with LinearReader, all the `.mca` files will be converted into `.linear` files automatically. So this is a reminder to **back up your world** before installing LinearReader.
 
-# After Conversion/Newly Generated Worlds
+# After Conversion/New Worlds
 LinearReader mostly works in the background and automatically compresses chunk data to `.linear`. However, there are certain aspects of LinearReader which you may want to adjust:
 1. By default, LinearReader will create backup files of all the `.linear` files (`.bak` files). These will be used in the event that a `.linear` file gets corrupted. However, these `.bak` files take up space, as they are pretty much the same size as the normal `.linear` files. Therefore, backup file creation is toggle-able in the LinearReader-server config files (located in the `config` folder) by switching `backupEnabled` from `true` to `false`. 
 2. By default, LinearReader will (initially, see idle recompression page) compress all `.linear` files to the ZStd compression level of 2 (out of 22). This is what I found to be the best compromise between CPU stress and storage saved. However, if CPU stress is not an issue then the [initial] compression level may be raised by changing the value of 'compressionLevel' in the config file.

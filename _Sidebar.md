@@ -1,5 +1,14 @@
-* ## Home
-* ## Commands
-    * ### Info Commands
-    * ### Action Commands
-        * #### Cache Management
+* ### [Home](https://github.com/Bugfunbug/LinearReader/wiki)
+* ### [Getting Started](https://github.com/Bugfunbug/LinearReader/wiki/Getting-Started)
+    * ### [.mca Conversion](https://github.com/Bugfunbug/LinearReader/wiki/Getting-Started#mca-conversion)
+    * ### [Preexisting Worlds](https://github.com/Bugfunbug/LinearReader/wiki/Getting-Started#preexisting-worlds)
+    * ### [After Conversion/New Worlds](https://github.com/Bugfunbug/LinearReader/wiki/Getting-Started#after-conversionnew-worlds)
+    * ### [Modpacks](https://github.com/Bugfunbug/LinearReader/wiki/Getting-Started#modpacks)
+        * #### [Tested Mods](https://github.com/Bugfunbug/LinearReader/wiki/Getting-Started#tested-mods)
+* ### [Commands](https://github.com/Bugfunbug/LinearReader/wiki/Commands)
+    * ### [Info Commands](https://github.com/Bugfunbug/LinearReader/wiki/Commands#info-commands)
+    * ### [Action Commands](https://github.com/Bugfunbug/LinearReader/wiki/Commands#action-commands)
+        * #### [Cache Management](https://github.com/Bugfunbug/LinearReader/wiki/Commands#cache-management)
+        * #### [Storage Savers](https://github.com/Bugfunbug/LinearReader/wiki/Commands#storage-savers)
+        * #### [Backup Management](https://github.com/Bugfunbug/LinearReader/wiki/Commands#backup-management)
+        * #### [File Conversion](https://github.com/Bugfunbug/LinearReader/wiki/Commands#file-conversion)

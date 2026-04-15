@@ -1,0 +1,12 @@
+compressionLevel
+regionCacheSize
+backupEnabled
+backupUpdateInterval
+regionsPerSaveTick
+pressureFlushMinDirtyRegions
+pressureFlushMaxDirtyRegions
+slowIoThresholdMs
+diskSpaceWarnGb
+autoRecompressEnabled
+idleThresholdMinutes
+recompressMinFreeRamPercent

@@ -5,7 +5,7 @@ All commands are run by typing `/linearreader` followed by the desired command.
 # Info Commands
 * `cache_info`
 Returns the number of regions currently open, current number of dirty regions, and an estimate for how much RAM is currently being used by the cache.
-LinearReader utilizes a (configurable) cache to keep regions loaded in RAM for easier data retrieval. A higher number of open regions means more RAM is being used by the cache. Dirty regions are region files that have been modified but not yet saved on the disk.
+For more information about the cache, see [here](https://github.com/Bugfunbug/LinearReader/wiki/Features#region-cache-system).
 * `storage`
 Returns the number of `.linear` and `.bak` files that exist for this world, how much storage each of those takes up, and how much storage chunk data is using in total.
 * `pos`

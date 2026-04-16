@@ -1,4 +1,3 @@
-This page provides a detailed overview of all of LinearReader's features.
 # Region Format Replacement
 This is LinearReader's main method of reducing a world's size. The `.linear` file format (created by xymb-endcrystalme, you can find their GitHub repo [here](https://github.com/xymb-endcrystalme/LinearRegionFileFormatTools)) uses Zstd to optimize the region files on the disk, since Zstd compresses better than Zlib, which is what Minecraft uses for their Anvil file format. _(The region files are the files stored in the `region`, `entities`, and `poi` folders in a world's save folder and in the `DIM-1` and `DIM1` folders.)_ The `.linear` format reduces storage usage considerably, usually by around 35%-50%.
 
@@ -6,7 +5,7 @@ Since the `.linear` format uses Zstd, there is a range of compression levels tha
 
 Vanilla Minecraft cannot understand the `.linear` format, it needs to be told how to read it. Additionally, any other mod or tool that expects `.mca` files will not be able to read your world's `.linear` files. _(LinearReader is made to be compatible with other mods, but some may depend on the `.mca` format too much to be compatible.)_ The basic fundamentals of LinearReader are that Minecraft can read `.linear` region files, and can write and save to `.linear` files. LinearReader accomplishes this by intercepting chunk data and saving it in the `.linear` format instead of Minecraft's `.mca` format. **Minecraft will no longer understand the `.mca` format if LinearReader is installed.** This also means that much of how chunks are saved has been altered and made a bit more complex, **possibly increasing the likelihood of chunk corruption in edge cases.** Therefore, either taking regular backups of your world(s) or enabling LinearReader's backup system (see below for details) is encouraged.
 
-If LinearReader detects any `.mca` region files it will automatically convert them to the `.linear` format and remove the `.mca` files (as mentioned in the [Getting Started](https://github.com/Bugfunbug/LinearReader/wiki/Getting-Started) page). **This means that it is crucial to make a backup of any preexisting worlds before installing LinearReader.** Since the auto-converter only runs when it detects `.mca` files, it usually only runs the first time a world is launched with LinearReader installed. However, if more `.mca` files ended up in the `region`, `entities`, or `poi` folder, then the auto-converter would run again. So unless more `.mca` files get added to those folders, the auto-converter will only run once. Also, depending on how large your world is when LinearReader is installed, the conversion may take some time. Check the logs for status updates from the auto-converter.
+If LinearReader detects any `.mca` region files it will automatically convert them to the `.linear` format and remove the `.mca` files (as mentioned in the [Getting Started](https://github.com/Bugfunbug/LinearReader/wiki/Getting-Started) page). See [below](https://github.com/Bugfunbug/LinearReader/wiki/Features#mca-conversion) for more information on the conversion.
 
 # Compression System
 LinearReader's main goal is to get the world size as low as possible and perform well while doing it. To achieve this, it uses two stages of compression: _initial compression_ and _recompression_.
@@ -59,13 +58,27 @@ Pinned regions are stored in the world save folder under `data/linearreader/pinn
 For more information on the commands which deal with the cache, see the [Commands](https://github.com/Bugfunbug/LinearReader/wiki/Commands) page of this wiki. 
 
 # Backup System
+Since LinearReader intercepts chunk data and saves it as `.linear`, and just generally messes with chunk saving, an automatic backup system felt like a needed feature. The backup system is intended to help recover most of a chunk's data in case of corruption or failed writes. The backups are not intended to be used to rollback the server to an earlier time, nor are they meant to be a super up-to-date save of your world. For those reasons, each region only keeps a single backup file that is updated over time rather than keeping multiple historical backups. The backup files are stored alongside the original `.linear` file, so next to the region file `r.2.1.linear` would be the backup file `r.2.1.linear.bak`.
 
+The first backup of a region file is created automatically when no `.bak` exists for that region file yet, and the region has been flushed, and backups are enabled. Backup files are updated after N amount of saves (the value of N can be changed in the config), and backups must still be enabled in the config. Backups are not saved every flush so as to not hurt the game's performance. Backups are also done asynchronously so as to not block the gameplay thread.
+
+The backup files are always compressed to level 22 so that they are as small as can be. However, even such files can take up a good amount of space, especially if there is a lot of them, which is why the backup system is toggle-able. To completely shut off the backup system, change `backupEnabled` in the config from `true` to `false`.
+
+In the case that a main region file gets corrupted and cannot be used, LinearReader will automatically move the corrupted file to a folder titled `corrupted` and the backup file will be used in its stead. Also, if the creation of a backup file ever fails, it will not cause issues and LinearReader will try again to create one later.
+
+On new worlds, initial backup generation can take a while. There have been many times during testing where it has taken multiple minutes and world relaunches to get all the backups for a small world to be created. The backup system will likely be getting an update soon which will hopefully make the entire system better, and also fix this issue.
 
 ## Backup Syncing
+Running `/linearreader sync-backups` will sync all backup files to the current `.linear` region files. It was mainly intended to be used after chunk pruning (see [below](https://github.com/Bugfunbug/LinearReader/wiki/Features#chunk-pruning)), but it can also be used whenever desired. Running this command will also create backup files for any region file that is missing one.
 
+Backup syncing usually takes a while to complete and will likely impact server performance.
 
 # MCA Conversion
+When a world is launched with any `.mca` files in its `region`, `entities`, or `poi` folder, LinearReader will automatically convert those files into the `.linear` format. Conversion runs separately for dimension's `region`, `entities`, and `poi` folders. After a file's successful conversion, the `.mca` file and any associated external chunk files (`.mcc` files) are deleted. This conversion occurs before any chunks are read or written. The conversion process normally will only run when launching a preexisting world with LinearReader, but conversion will also occur during any world launch if `.mca` files are detected in the specified folders.
 
+The conversion works by reading the `.mca` file's chunk data, writing the exact same chunk data to the `.linear` format. The `.mca` file is only deleted after the conversion completes successfully. Chunk data is read using Minecraft's built-in region system, ensuring compatibility with all standard region formats. Any failed conversions can be retried by relaunching the world/restarting the server. Additionally, if the `.linear` version of the `.mca` file already exists, the `.mca` file will just be deleted to avoid duplicate region files. Interrupting the conversion process will not corrupt chunk data.
+
+The conversion process is parallelized so that it can get done quickly. However, conversion of large worlds may take some time. Progress is logged intermittently, so check the logs for the current status of the conversion.
 
 # Export System
 
@@ -73,4 +86,12 @@ For more information on the commands which deal with the cache, see the [Command
 # Chunk Pruning
 
 
-# Distant Horizons/Chunky Support
+# Pregen Mode
+LinearReader's default settings work well with normal gameplay, but can cause some issues with chunk pregeneration. In order to ensure that chunk pregeneration works well with LinearReader, certain settings are temporarily adjusted when pregeneration is detected via the standard log messages emitted by Distant Horizons and Chunky:
+* The cache size is reduced. This lowers the cache's RAM usage, leaving more RAM for pregeneration.
+* Backups are disabled to avoid unnecessary disk writes. Since everything is being rewritten during pregeneration anyway, having backups being created at the same time would double disk I/O for no benefit.
+* The amount of regions per save tick is raised if necessary to prevent backlog.
+
+LinearReader monitors server log messages in real time. When it detects the messages that indicate pregeneration has started those settings will automatically be adjusted until it detects that pregeneration has stopped. No manual configuration is required.
+
+LinearReader's config file is not modified when pregeneration starts, rather its values are temporarily overridden in memory. As soon as pregeneration ends (or the server stops), overrides are removed and and LinearReader once again follows the values specified in the config.

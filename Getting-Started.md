@@ -28,8 +28,8 @@ The following are mods that were tested for incompatibilities (on Forge and Fabr
 * FerriteCore
 * ModernFix
 * Xaero's World Map/Minimap
-* Distant Horizons
-* Chunky
+* Distant Horizons (see [Pregen Mode](https://github.com/Bugfunbug/LinearReader/wiki/Features#pregen-mode) entry)
+* Chunky (see [Pregen Mode](https://github.com/Bugfunbug/LinearReader/wiki/Features#pregen-mode) entry)
 * Create
 * SmoothBoot
 * ImmersiveOptimization

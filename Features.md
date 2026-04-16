@@ -72,3 +72,5 @@ For more information on the commands which deal with the cache, see the [Command
 
 # Chunk Pruning
 
+
+# Distant Horizons/Chunky Support

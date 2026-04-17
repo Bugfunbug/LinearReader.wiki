@@ -69,7 +69,7 @@ In the case that a main region file gets corrupted and cannot be used, LinearRea
 On new worlds, initial backup generation can take a while. There have been many times during testing where it has taken multiple minutes and world relaunches to get all the backups for a small world to be created. The backup system will likely be getting an update soon which will hopefully make the entire system better, and also fix this issue.
 
 ## Backup Syncing
-Running `/linearreader sync-backups` will sync all backup files to the current `.linear` region files. It was mainly intended to be used after chunk pruning (see [below](https://github.com/Bugfunbug/LinearReader/wiki/Features#chunk-pruning)), but it can also be used whenever desired. Running this command will also create backup files for any region file that is missing one.
+Running `/linearreader sync-backups` will sync all backup files to the current `.linear` region files. It was mainly intended to be used after chunk pruning (see [below](https://github.com/Bugfunbug/LinearReader/wiki/Features#chunk-pruning)), but it can also be used whenever desired. Running this command will also create backup files for any region file that is missing one. Since this command edits files, confirmation will be needed after running the initial command. To confirm, run `/linearreader sync-backups confirm`.
 
 Backup syncing usually takes a while to complete and will likely impact server performance.
 
@@ -81,10 +81,31 @@ The conversion works by reading the `.mca` file's chunk data, writing the exact 
 The conversion process is parallelized so that it can get done quickly. However, conversion of large worlds may take some time. Progress is logged intermittently, so check the logs for the current status of the conversion.
 
 # Export System
+LinearReader allows you to export all of your world's current `.linear` files back to Minecraft's normal `.mca` format. These new `.mca` files are fully compatible with vanilla Minecraft and any external tools. During the export process, all chunk data from every dimension is copied to new files which are written as standard `.mca` files using Minecraft's built-in region system. The original `.linear` files are not modified at all when exporting, meaning that the export process cannot corrupt your `.linear` files. The exported `.mca` files are saved to a folder **next to the world folder** named `<worldName>_mca_export`. The normal folder structure for region files is preserved in the export folder.
 
+Exporting runs in the background to not block gameplay and server performance. Also, the export process can be stopped at any point. If the export is restarted, the previous progress is preserved and any already exported files will be skipped. If any file fails to export it can be retried later.
+
+Run the command `/linearreader export-mca start` to begin exporting all `.linear` files. Running the command `/linearreader export-mca stop` will stop the exporting where it is at until it is started again.
+
+Exporting can take a while, especially for large worlds. Progress is logged, so check the logs to monitor it.
 
 # Chunk Pruning
+Chunk pruning refers to the removal of effectively useless chunks that contain no meaningful data. Safety is prioritized over results when it comes to deleting chunk data, so in order for a chunk to be deleted through chunk pruning it must meet the following criteria:
+* The chunk was never entered by a player (`InhabitedTime = 0`).
+* The chunk contains no entities.
+* The chunk contains no block entities.
+* The chunk has no structures.
+* The chunk has no scheduled ticks/data.
 
+If a chunk matches all of those criteria then it is considered safe to delete.
+
+Since chunk pruning is a serious matter, confirmation is required before any chunk data is modified. Running `/linearreader prune-chunks` will do a dry-run of all region files, and return information such as how many chunks would be deleted of the total amount of chunks, and an approximate value for storage saved. After the dry-run, you have 60 seconds to confirm via a command, after which the real chunk pruning will begin.
+
+Chunk pruning will skip any busy regions that are being written to. Additionally, if any affected region files change between the dry-run and the confirmation, the chunk pruning is cancelled for safety.
+
+Since chunks must meet very strict criteria in order to be safely deleted, the storage gains from chunk pruning tend to be relatively small. It all depends on the world, like how large it is and how many untouched chunks there are. This is not a major optimization tool, rather it is meant to help save just a bit more storage space.
+
+Chunk pruning does not modify backup files. In order to remove the pruned chunks from any backup files, run the `sync-backups` command (see [above](https://github.com/Bugfunbug/LinearReader/wiki/Features#backup-syncing)).
 
 # Pregen Mode
 LinearReader's default settings work well with normal gameplay, but can cause some issues with chunk pregeneration. In order to ensure that chunk pregeneration works well with LinearReader, certain settings are temporarily adjusted when pregeneration is detected via the standard log messages emitted by Distant Horizons and Chunky:

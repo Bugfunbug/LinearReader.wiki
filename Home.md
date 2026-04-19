@@ -3,7 +3,7 @@ LinearReader is a mod that reduces the size of your worlds by changing the way M
 **WARNING:** LinearReader changes how chunks are saved. Corruption and data loss may occur due to bugs or improper shutdowns, especially when adding LinearReader to existing worlds. Make a backup of any and all region files before adding LinearReader to your worlds.
 
 This wiki contains the following pages:
-* [Getting Started](https://github.com/Bugfunbug/LinearReader/wiki/Getting-Started): This is the first page that should be read. It explains everything you need to know before you start using LinearReader, and also discusses mod compatibility.
+* [Getting Started](https://github.com/Bugfunbug/LinearReader/wiki/Getting-Started): This is the first page that should be read. It explains everything you need to know before you start using LinearReader, and discusses mod compatibility.
 * [Features](https://github.com/Bugfunbug/LinearReader/wiki/Features): Provides detailed information on all of LinearReader's features. Features are defined here and will be referenced elsewhere.
 * [Commands](https://github.com/Bugfunbug/LinearReader/wiki/Commands): Goes through and explains all of LinearReader's commands.
 * [Config](https://github.com/Bugfunbug/LinearReader/wiki/Config): Goes through LinearReader's config file. 

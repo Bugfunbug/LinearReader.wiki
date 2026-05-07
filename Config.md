@@ -35,14 +35,30 @@ Defines the range that the pressure flushing system operates within. Together, t
 
 # Backups
 #### `backupEnabled`
-Defines whether backups should be created. If enabled, backups are created on first load automatically and updated over time. Must be either `true` or `false`.
+Defines whether backups should be created and maintained. If enabled, backups are created on first load automatically and updated over time. Must be either `true` or `false`.
 * Default value = `true`
 
-#### `backupUpdateInterval`
-Defines how many successful saves are between backup refreshes. Must be a whole number between `1` and `100`.
-* Default value = `10`
-* Lower value = more frequent updates, but more disk writes
-* Higher value = less frequently updated backups, which increases risk
+#### `backupMinChangedChunks`
+Defines the minimum number of unique chunk changes before a backup refresh can occur.
+* Default value = 32
+* Lower values = generally more recent backups, but more disk writes
+* Higher values = generally less disk writes, but older backups
+
+#### `backupMinChangedKb`
+Defines the minimum amount of changed data (in KB) required before a backup refresh can occur. 
+* Default value = 2048
+* Lower values = generally more recent backups, but more disk writes
+* Higher values = generally less disk writes, but older backups
+
+#### `backupMaxAgeMinutes`
+Defines the maximum time (in minutes) a backup can wait before being refreshed if changes exist.
+* Default value = 30
+* Lower values = fresher backups, but more disk writes
+* Higher values = less disk writes, but older backups
+
+#### `backupQuietSeconds`
+Defines the minimum amount of time (in seconds) since last region activity before a backup refresh can occur. Set to `0` to disable.
+* Default value = 60
 
 # Monitoring
 #### `slowIoThresholdMs`
@@ -55,7 +71,7 @@ Defines how much free disk space (in gigabytes) needs to be left to warn in the 
 
 # Recompression
 #### `autoRecompressEnabled`
-Defines whether auto-recompression is enabled. Auto-recompression occurs in the background when there is no chunk I/O activity. Must be either `true` or `false`.
+Defines whether auto-recompression is enabled. Auto-recompression occurs in the background when there is no chunk read/write activity. Must be either `true` or `false`.
 * Default value = `true`
 
 #### `idleThresholdMinutes`
@@ -69,3 +85,8 @@ Defines the minimum percent of free memory required in order for recompression t
 * Default value = `15`
 * Lower value = recompression can use more RAM
 * Higher value = recompression can't use as much RAM
+
+# Misc
+#### `confirmWindowSeconds`
+Defines how long (in seconds) LinearReader will wait for confirmation after running the `prune-chunks` or `sync-backups` commands. Must be a whole number between `10` and `3600`.
+* Default value = `60`

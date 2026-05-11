@@ -11,7 +11,7 @@ Returns the number of `.linear` and `.bak` files that exist for this world, how 
 #### `pos`
 Returns the player's current block coordinate (x, y, z), chunk coordinate (both the chunk's coordinates (i.e. 400, 400), and the player's chunk coordinates (i.e. 9, 9)), and which region file the chunk is stored in, along with whether that file is cached or not.
 #### `bench`
-Provides a detailed, real-time performance breakdown of LinearReader by providing the following information:
+Provides a real-time performance breakdown of LinearReader by providing the following information:
 * How long the current measurement window has been active. Run `bench reset` to reset the window and start measuring anew.
 * Chunk Activity:
     * Chunk reads: number of reads, reads per second, average read time, minimum read time, and maximum read time.
@@ -29,6 +29,21 @@ Provides a detailed, real-time performance breakdown of LinearReader by providin
         * A high wrapper cache rate is expected during normal gameplay since regions are kept in memory while players are nearby.
     * Resident reloads: number of regions in memory that were reloaded without being evicted.
     * Evictions: number of regions removed from memory due to cache limits.
+#### `bench debug`
+Provides all the information from `bench`, along with detailed timing information for different phases of region loading and saving. This command is mainly intended for debugging or advanced performance analysis.
+* Additional load timing phases:
+    * Read: time spent reading the `.linear` file from disk.
+    * Verify: time spent validating checksums and file structure.
+    * Zstd: time spent decompressing the region data.
+    * Parse: time spent parsing chunk/NBT data into memory.
+* Additional flush timing phases:
+    * Snapshot: time spent copying region data into a save snapshot.
+    * Build: time spent building the new `.linear` file structure.
+    * Zstd: time spent compressing region data.
+    * CRC: time spent generating checksums.
+    * Write: time spent writing the file to disk.
+    * Sync: time spent waiting for the operating system to fully flush data to disk.
+    * Rename: time spent replacing the old region file with the newly written one.
 #### `pins`
 Lists all current regions pinned in the cache. See the [Features](https://github.com/Bugfunbug/LinearReader/wiki/Features#pinning) page for more details.
 #### `verify`

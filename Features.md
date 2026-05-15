@@ -125,4 +125,4 @@ LinearReader monitors server log messages in real time. When it detects the mess
 
 LinearReader's config file is not modified when pregeneration starts, rather its values are temporarily overridden in memory. As soon as pregeneration ends (or the server stops), overrides are removed and and LinearReader once again follows the values specified in the config.
 
-Compression behavior may temporarily prioritize throughput over compression ratio during pregeneration in order to keep up with large bursts of chunk writes
+Compression behavior may temporarily prioritize throughput over compression ratio during pregeneration in order to keep up with large bursts of chunk writes.

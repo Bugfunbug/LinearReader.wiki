@@ -10,8 +10,10 @@ If LinearReader detects any `.mca` region files it will automatically convert th
 # Compression System
 LinearReader's main goal is to get the world size as low as possible and perform well while doing it. To achieve this, it uses two stages of compression: _initial compression_ and _recompression_.
 
+_Many compression and maintenance behaviors are adaptive rather than fixed. LinearReader continuously monitors runtime conditions such as flush pressure, write activity, cache churn, and overall server load in order to balance storage efficiency with gameplay performance._
+
 ## Initial Compression
-_Initial compression_ refers to the Zstd compression done on region files during normal, active gameplay. The initial compression is by default at level 4 of 22. Since this compression is occurring during gameplay, the initial compression level is relatively low by default in order to decrease the workload of the CPU, since Minecraft is largely a CPU based game. Under heavy flush pressure, LinearReader may temporarily reduce the live compression level in order to reduce CPU usage and keep up with active chunk writes. These files can later be recompressed back to level 22 by the recompressor once the server becomes idle.
+_Initial compression_ refers to the Zstd compression done on region files during normal, active gameplay. The initial compression is by default at level 4 of 22. Since this compression occurs during gameplay, the initial compression level is relatively low by default in order to reduce the workload of the CPU, since Minecraft is largely a CPU based game. Under sustained write or flush pressure, LinearReader may temporarily reduce the live compression level or adjust flush behavior in order to reduce CPU strain and keep up with active chunk writes. These files can later be recompressed back to level 22 once server conditions become more favorable.
 
 This initial compression produces significantly smaller files than Minecraft's Zlib compression, so even this initial compression is saving a large chunk of storage space. However, the second part of LinearReader's compression system is where Zstd is pushed to its limit, all in the name of saving more storage space.
 
@@ -29,11 +31,13 @@ Additionally, the following must also be met for recompression to begin/continue
 * The server must have enough free RAM. The minimum required free RAM to allow recompression defaults to 15%, but it is configurable in the config.
 * The recompression must actually result in a smaller file. Therefore, after attempting recompression, LinearReader compares the new compressed size to the old one. If the new size is not smaller, it is discarded and the old file is left unchanged.
 
+Recompression priority is adaptive rather than strictly sequential. Colder, more stable, and maintenance-heavy regions are generally prioritized before highly active regions.
+
 It is also worth noting that a short delay is introduced between files during recompression to reduce disk pressure and avoid spikes in I/O usage.
 
 To check the status of the current recompression run `/linearreader afk-compress`.
 
-Recompression is intended to occur when the server is quiet, since it puts stress on the CPU and can cause lag. Since active gameplay may temporarily fall back to lower compression levels for performance reasons, recompression is responsible for eventually bringing files back to maximum compression density. There are two ways for recompression to be triggered:
+Recompression is designed to run more aggressively during quieter periods and more conservatively during sustained server load. LinearReader continuously evaluates runtime conditions and maintenance pressure in order to decide when recompression work should be performed. Since active gameplay may temporarily prioritize throughput over compression ratio, recompression is responsible for eventually bringing regions back to maximum compression density. There are two ways for recompression to be triggered:
 ### Manual Recompression
 Manual recompression is initiated by running `/linearreader afk-compress start`. As reflected in the command's name, it is meant to be run when the server is quiet and people are not actively playing. Manual recompression stops once the recompression has been completed or once the command `/linearreader afk-compress stop` is run.
 
@@ -48,6 +52,8 @@ The cache stores region files in RAM for easy access. Accessing a region file fr
 Being in the cache does not prevent a region from being recompressed. Only dirty or actively flushing regions are skipped by the recompressor.
 
 The cache has a (configurable) maximum size, and when it fills up it must evict existing regions to free memory for new ones. Evicted regions will need to be reloaded from the disk when later accessed. Dirty regions (regions with unsaved changes) must be flushed (saved) to the disk before being evicted. Flushes occur in batches or over time, reducing disk usage but keeping more data temporarily in memory.
+
+Cache maintenance behavior is adaptive rather than fixed. LinearReader monitors factors such as cache churn, pinned-region count, write pressure, and overall server activity in order to decide how aggressively regions should be flushed or evicted.
 
 ## Pinning
 
@@ -68,7 +74,7 @@ After the initial backup is created, backup refreshing becomes activity-based. R
 * How old the current backup is
 * Whether the region has been quiet long enough to safely refresh
 
-This allows backups to stay reasonably up to date while avoiding unnecessary disk writes during heavy gameplay.
+This allows backups to stay reasonably up to date while avoiding unnecessary disk writes during heavy gameplay. Backup refresh scheduling is also integrated into LinearReader's broader runtime policy system so that backup activity scales more conservatively during periods of sustained server load.
 
 The backup files are always compressed to level 22 so that they are as small as can be. However, even such files can take up a good amount of space, especially if there is a lot of them, which is why the backup system is toggle-able. To completely shut off the backup system, change `backupEnabled` in the config from `true` to `false`.
 
@@ -80,6 +86,19 @@ Backup generation and refreshing are both done asynchronously so that gameplay t
 Running `/linearreader sync-backups` will sync all backup files to the current `.linear` region files. It was mainly intended to be used after chunk pruning (see [below](https://github.com/Bugfunbug/LinearReader/wiki/Features#chunk-pruning)), but it can also be used whenever desired. Running this command will also create backup files for any region file that is missing one. Since this command edits files, confirmation will be needed after running the initial command. To confirm, run `/linearreader sync-backups confirm`. The confirmation window duration is configurable in the config file.
 
 Backup syncing usually takes a while to complete and will likely impact server performance. Additionally, busy regions (such as dirty or actively flushing regions) are skipped until they become stable.
+
+# Adaptive Runtime Policy
+LinearReader continuously monitors server activity and storage pressure in order to balance performance, disk I/O, compression density, and maintenance work.
+
+Rather than relying entirely on fixed thresholds, LinearReader evaluates runtime signals such as write activity, flush pressure, cache churn, backlog growth, dirty-region pressure, and long-term server load patterns. These signals are used to dynamically adjust behaviors such as:
+* Live compression levels
+* Flush budgets
+* Background maintenance intensity
+* Cache trimming behavior
+* Backup refresh scheduling
+* Automatic recompression activity
+
+This system is designed to keep gameplay responsive during periods of heavy activity while still gradually paying down deferred maintenance work such as low-compression regions or outdated backups during quieter periods.
 
 # MCA Conversion
 When a world is launched with any `.mca` files in its `region`, `entities`, or `poi` folder, LinearReader will automatically convert those files into the `.linear` format. Conversion runs separately for each dimension's `region`, `entities`, and `poi` folders. After a file's successful conversion, the `.mca` file and any associated external chunk files (`.mcc` files) are deleted. This conversion occurs before any chunks are read or written. The conversion process normally will only run when launching a preexisting world with LinearReader, but conversion will also occur during any world launch if `.mca` files are detected in the specified folders.
@@ -123,6 +142,6 @@ LinearReader's default settings work well with normal gameplay, but can cause so
 
 LinearReader monitors server log messages in real time. When it detects the messages that indicate pregeneration has started those settings will automatically be adjusted until it detects that pregeneration has stopped. No manual configuration is required.
 
-LinearReader's config file is not modified when pregeneration starts, rather its values are temporarily overridden in memory. As soon as pregeneration ends (or the server stops), overrides are removed and and LinearReader once again follows the values specified in the config.
+LinearReader's config file is not modified when pregeneration starts, rather its values are temporarily overridden in memory. As soon as pregeneration ends (or the server stops), overrides are removed and LinearReader once again follows the values specified in the config.
 
 Compression behavior may temporarily prioritize throughput over compression ratio during pregeneration in order to keep up with large bursts of chunk writes.

@@ -2,7 +2,7 @@ LinearReader has many commands which either provide information and statistics, 
 
 All commands are run by typing `/linearreader` followed by the desired command.
 
-# Info Commands
+# Monitoring/Info Commands
 #### `cache_info`
 Returns the number of regions currently open, current number of dirty regions, and an estimate for how much RAM is currently being used by the cache.
 For more information about the cache, see [here](https://github.com/Bugfunbug/LinearReader/wiki/Features#region-cache-system).
@@ -11,7 +11,9 @@ Returns the number of `.linear` and `.bak` files that exist for this world, how 
 #### `pos`
 Returns the player's current block coordinate (x, y, z), chunk coordinate (both the chunk's coordinates (i.e. 400, 400), and the player's chunk coordinates (i.e. 9, 9)), and which region file the chunk is stored in, along with whether that file is cached or not.
 #### `bench`
-Provides a real-time performance breakdown of LinearReader by providing the following information:
+Benchmark collection is disabled until `bench reset` is run. Running `bench reset` also clears previous statistics and starts a new measurement window.
+
+Provides a runtime performance and storage behavior breakdown of LinearReader by providing the following information:
 * How long the current measurement window has been active. Run `bench reset` to reset the window and start measuring anew.
 * Chunk Activity:
     * Chunk reads: number of reads, reads per second, average read time, minimum read time, and maximum read time.
@@ -44,26 +46,49 @@ Provides all the information from `bench`, along with detailed timing informatio
     * Write: time spent writing the file to disk.
     * Sync: time spent waiting for the operating system to fully flush data to disk.
     * Rename: time spent replacing the old region file with the newly written one.
+#### health
+Displays the current state of LinearReader’s adaptive runtime policy system, including:
+* Current compression mode and load profile
+* Active compression level
+* Flush budget per tick
+* Quietness and pressure scores
+* Tick strain and cache churn
+* Maintenance state and maintenance budget
+* Maintenance debt levels
+* Region heat statistics
+* Resident cache targets and trimming statistics
+
+This command is primarily intended for diagnosing storage pressure, deferred maintenance buildup, cache pressure, or overly aggressive recompression behavior.
+#### `health debug`
+Provides all information from health, along with additional internal policy and recompressor state:
+* Last policy transition and transition reason
+* Last recompressor decision
+* Recompression scan statistics
+* Low-RAM pause count
+* Detailed maintenance debt values
+* Internal maintenance budgets and resident cache targets
+
+This command is mainly intended for debugging or advanced tuning.
 #### `pins`
 Lists all current regions pinned in the cache. See the [Features](https://github.com/Bugfunbug/LinearReader/wiki/Features#pinning) page for more details.
 #### `verify`
-Runs in the background and scans all `.linear` files and reports any that show signs of corruption as it runs. This may take some time.
+Runs in the background and scans all .linear files, validates file structure and checksums when present, and reports any files that show signs of corruption. This may take some time.
 
 # Action Commands
 For more detailed information on all these features, see the [Features](https://github.com/Bugfunbug/LinearReader/wiki/Features) page of this wiki.
 
 _Some of these commands may take a while to complete._
 #### `pin`/`unpin`
-Pins/unpins a region in the cache. A specific region file can be stated in the command. For example, running `pin 1 -2` would pin the region file `r.1.-2.linear`. If no specific region is stated, it will pin the region the player is located in.
+Pins/unpins a region in the cache. A specific region file can be stated in the command. For example, running `pin 1 -2` would pin the region file `r.1.-2.linear`. If no specific region is stated, it will pin the region the player is located in. Pinned regions are never evicted from the resident cache unless explicitly unpinned.
 
 #### `afk-compress`
-Running `afk-compress start` begins the compression, and `afk-compress stop` stops it. Running just `afk-compress` will return the current status of the recompression.
+Running `afk-compress start` begins recompression, and `afk-compress stop` stops it. Running just `afk-compress` will return the current status of the recompression.
 
 #### `prune-chunks`
-Running this command does a dry-run of all region files, and determines which can safely be deleted or not. It will return a list of which files will be edited, and a short list of example chunks that will be deleted. In order to actually delete chunks you must run the command `prune-chunks confirm` within 60 seconds of running `prune-chunks`, otherwise the chunk pruning will be cancelled.
+Running this command does a dry-run of all region files, and determines which can safely be deleted or not. It will return a list of which files will be edited, and a short list of example chunks that will be deleted. In order to actually delete chunks you must run the command `prune-chunks confirm` within the configured confirmation window, otherwise the chunk pruning will be cancelled.
 
 #### `sync-backups`
-Running this command syncs all backup files to the current region files. Since it edits files, it does a dry-run first. To actually proceed with the backup syncing you must run `sync-backups confirm` within 60 seconds of running the `sync-backups` command.
+Running this command syncs all backup files to the current region files. Since it edits files, it does a dry-run first. To actually proceed with the backup syncing you must run `sync-backups confirm` within the configured confirmation window.
 
 #### `export-mca`
-Running `export-mca start` begins exporting all `.linear` files in Minecraft's `.mca` format to a folder next to the world folder. Running `export-mca stop` will stop it. Run `export-mca` to see the status of the export process.
+Running `export-mca start` begins exporting all `.linear` files in Minecraft's `.mca` format to a folder next to the world folder. Running `export-mca stop` will stop it. Already-exported files are skipped if exporting is restarted later.. Run `export-mca` to see the status of the export process.

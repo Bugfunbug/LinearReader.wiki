@@ -8,8 +8,8 @@ For a more in-depth explanation of all of LinearReader's features, see the [Feat
 
 # Performance
 #### `compressionLevel`
-Defines the level of compression for the initial compression of `.linear` files. Very high levels of compression should probably be avoided, and instead the [recompressor](https://github.com/Bugfunbug/LinearReader/wiki/Features#recompression) should be used. Must be a whole number value between `1` and `22`.
-* Default value = `2`
+Defines the baseline level of compression for the initial compression of `.linear` files. LinearReader’s adaptive runtime policy may temporarily raise or lower the live compression level depending on server load and storage pressure. Very high levels of compression should probably be avoided, and instead the [recompressor](https://github.com/Bugfunbug/LinearReader/wiki/Features#recompression) should be used. Must be a whole number value between `1` and `22`.
+* Default value = `4`
 * Lower value = faster saves and less CPU work, but larger files
 * Higher value = slower saves and more CPU work, but smaller files
 
@@ -21,13 +21,13 @@ Defines how many region files can be in the cache. A value between 128-512 is li
 
 # Saving Behavior
 #### `regionsPerSaveTick`
-Defines how many regions are processed per tick during saves. Must be a whole number between `1` and `64`.
+Defines the baseline save budget used by the adaptive flush policy. LinearReader may temporarily raise or lower the effective flush budget depending on backlog pressure, server activity, and runtime conditions. Must be a whole number between `1` and `64`.
 * Default value = `4`
 * Lower value = reduces per-tick load but may cause backlogs
 * Higher value = reduces backlogs but increases per-tick load
 
 #### `pressureFlushMinDirtyRegions` / `pressureFlushMaxDirtyRegions`
-Defines the range that the pressure flushing system operates within. Together, these values control when LinearReader forces regions to be saved, and they prevent too many unsaved regions from building up in memory. 
+Defines the baseline dirty-region pressure range used by the adaptive flush system. Together, these values control when LinearReader forces regions to be saved, and they prevent too many unsaved regions from building up in memory. LinearReader may dynamically adjust flushing aggressiveness depending on runtime pressure and maintenance state.
 * Default value (`pressureFlushMinDirtyRegions`) = `4`
 * Default value (`pressureFlushMaxDirtyRegions`) = `16`
 * Lower values = more aggressive flushing
@@ -35,7 +35,7 @@ Defines the range that the pressure flushing system operates within. Together, t
 
 # Backups
 #### `backupEnabled`
-Defines whether backups should be created and maintained. If enabled, backups are created on first load automatically and updated over time. Must be either `true` or `false`.
+Defines whether backups should be created and maintained. If enabled, backups are automatically created after a region is first flushed and later refreshed over time based on region activity. Must be either `true` or `false`.
 * Default value = `true`
 
 #### `backupMinChangedChunks`
@@ -71,11 +71,11 @@ Defines how much free disk space (in gigabytes) needs to be left to warn in the 
 
 # Recompression
 #### `autoRecompressEnabled`
-Defines whether auto-recompression is enabled. Auto-recompression occurs in the background when there is no chunk read/write activity. Must be either `true` or `false`.
+Defines whether auto-recompression is enabled. Auto-recompression runs in the background during sufficiently quiet periods and is additionally gated by runtime pressure, maintenance budgets, and overall server load. Must be either `true` or `false`.
 * Default value = `true`
 
 #### `idleThresholdMinutes`
-Defines how long (in minutes) chunk I/O must be idle for before auto-recompression is engaged. ("Idle" means no chunk read/write activity). Must be a whole number between `5` and `1440`.
+Defines how long (in minutes) chunk I/O must be idle for before auto-recompression is engaged. This contributes to LinearReader’s quietness evaluation used to determine when background recompression may begin. Must be a whole number between `5` and `1440`.
 * Default value = `20`
 * Lower value = starts sooner
 * Higher value = waits longer

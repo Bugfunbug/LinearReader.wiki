@@ -132,6 +132,8 @@ Chunk pruning will skip any busy regions that are being written to. Additionally
 
 Since chunks must meet very strict criteria in order to be safely deleted, the storage gains from chunk pruning tend to be relatively small. It all depends on the world, like how large it is and how many untouched chunks there are. This is not a major optimization tool, rather it is meant to help save just a bit more storage space.
 
+Chunk pruning works best when no players are online. There is also always the possibility that Minecraft will regenerate the pruned chunks, meaning that there is no guarantee that storage will be saved through chunk pruning.
+
 Chunk pruning does not modify backup files. In order to remove the pruned chunks from any backup files, run the `sync-backups` command (see [above](https://github.com/Bugfunbug/LinearReader/wiki/Features#backup-syncing)).
 
 # Pregen Mode

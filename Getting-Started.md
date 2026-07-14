@@ -14,9 +14,9 @@ LinearReader mostly works in the background and automatically compresses chunk d
 2. By default, LinearReader will (initially, see [here](https://github.com/Bugfunbug/LinearReader/wiki/Features#compression-system) for more info) compress all `.linear` files to the ZStd compression level of 4 (out of 22). This is what was found to be the best compromise between CPU usage and storage saved. However, if CPU usage is not an issue then the (initial) compression level may be raised by changing the value of 'compressionLevel' in the config file. During heavy activity, LinearReader may temporarily use a lower compression level to improve performance. The data will get recompressed later if the system is idle.
 
 # Modpacks
-No mod incompatibilities are currently known for LinearReader, but that doesn't mean there aren't any. If you are using LinearReader in a modpack it is recommended to test your modpack in a test world before booting up your main world(s).
+Very few mod incompatibilities are currently known for LinearReader, but that doesn't mean there aren't any more. If you are using LinearReader in a modpack it is recommended to try out your modpack in a test world before booting up your main world(s).
 
-Mods or external tools that directly manipulate .mca region files will likely not function correctly while LinearReader is installed.
+Mods or external tools that directly manipulate or read .mca region files will very likely not function correctly while LinearReader is installed, as they probably cannot read `.linear` files.
 
 ## Tested Mods
 The following are mods that were tested for incompatibilities (on Forge and Fabric for 1.20.1, unless otherwise stated) and were found to work with no noticeable issues:

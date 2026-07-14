@@ -86,6 +86,11 @@ Defines the minimum percent of free memory required in order for recompression t
 * Lower value = recompression can use more RAM
 * Higher value = recompression can't use as much RAM
 
+# MCA Conversion
+#### `bulkConvertOnLoad`
+Defines when LinearReader should convert all `.mca` files found in the region folders to `.linear`. If set to `true` then the bulk conversion will occur during world loading. If set to `false` then the bulk conversion will occur once the world has loaded. This should really only be set to `false` if world loading must be completed quickly, (such as if a server provider will terminate the world loading if it takes too long). Must be either `true` or `false`.
+* Default value = `true`
+
 # Misc
 #### `confirmWindowSeconds`
 Defines how long (in seconds) LinearReader will wait for confirmation after running the `prune-chunks` or `sync-backups` commands. Must be a whole number between `10` and `3600`.

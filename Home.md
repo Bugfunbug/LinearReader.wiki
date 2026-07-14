@@ -8,6 +8,6 @@ This wiki contains the following pages:
 * [Commands](https://github.com/Bugfunbug/LinearReader/wiki/Commands): Goes through and explains all of LinearReader's commands.
 * [Config](https://github.com/Bugfunbug/LinearReader/wiki/Config): Goes through LinearReader's config file. 
 
-LinearReader is available on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/linearreader) and [Modrinth](https://modrinth.com/mod/linearreader).
+LinearReader is available for download on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/linearreader) and [Modrinth](https://modrinth.com/mod/linearreader).
 
-**DISCLAIMER:** I do not know how to code, nor do I have the time to learn to code. AI was used to code this mod, but I have tested and confirmed that, to my knowledge, LinearReader works as intended.
+**DISCLAIMER:** I do not know how to code, nor do I have the time to learn to code. AI was used to code this mod, but I have tested and confirmed that, to my knowledge, LinearReader works as intended. Please feel free to open an issue if you have any comments/suggestions/issues/concerns.

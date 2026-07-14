@@ -39,7 +39,7 @@ To check the status of the current recompression run `/linearreader afk-compress
 
 Recompression is designed to run more aggressively during quieter periods and more conservatively during sustained server load. LinearReader continuously evaluates runtime conditions and maintenance pressure in order to decide when recompression work should be performed. Since active gameplay may temporarily prioritize throughput over compression ratio, recompression is responsible for eventually bringing regions back to maximum compression density. There are two ways for recompression to be triggered:
 ### Manual Recompression
-Manual recompression is initiated by running `/linearreader afk-compress start`. As reflected in the command's name, it is meant to be run when the server is quiet and people are not actively playing. Manual recompression stops once the recompression has been completed or once the command `/linearreader afk-compress stop` is run.
+Manual recompression is initiated by running `/linearreader afk-compress start`. As reflected in the command's name, it is meant to be run when the server is quiet and people are not actively playing. Manual recompression stops once the recompression has finished or once the command `/linearreader afk-compress stop` is run.
 
 ### Idle Recompressor
 After 20 minutes of no disk activity, or whatever time value is set for idleThresholdMinutes in the config, LinearReader will automatically begin recompressing all `.linear` files. If disk I/O resumes while idle recompression is running, LinearReader will cleanly stop recompression as soon as it finishes the current file, preventing partial writes or corruption.

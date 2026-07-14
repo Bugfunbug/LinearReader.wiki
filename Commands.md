@@ -17,6 +17,8 @@ Provides a runtime performance and storage behavior breakdown of LinearReader by
 * How long the current measurement window has been active. Run `bench reset` to reset the window and start measuring anew.
 * Chunk Activity:
     * Chunk reads: number of reads, reads per second, average read time, minimum read time, and maximum read time.
+    * Chunk deserializes: number of deserializations, deserializations per second, average deserialization time, minimum deserialization time, and maximum deserialization time.
+        * Measures the time spent parsing chunk NBT into Minecraft’s in-memory chunk representation after it has been read from disk.
     * Chunk writes: number of writes, writes per second, average write time, minimum write time, and maximum write time.
 * Disk Activity:
     * Region loads: how many region files (`.linear` files) were loaded into memory, average load time, minimum load time, and maximum load time.
@@ -69,6 +71,18 @@ Provides all information from health, along with additional internal policy and 
 * Internal maintenance budgets and resident cache targets
 
 This command is mainly intended for debugging or advanced tuning.
+#### `graph`
+Graphs one or more of LinearReader’s benchmark statistics over time and exports the resulting graph(s) as SVG files.
+
+If benchmark collection is not already enabled, starting a graph automatically enables it and begins a new benchmark measurement window.
+
+The `graph` command looks as follows: `graph <duration|until-stopped> <interval> <single-graph|multiple-graphs> <stat> [stat2 ...]`. To break it down:
+* `<duration|until-stopped>` - defines the number of seconds for which LinearReader should collect data. Must be a whole number or `until-stopped`. Running `until-stopped` will keep LinearReader collecting data until `graph stop` is run, at which LinearReader generates the graph(s).
+* `<interval>` - defines how often (in seconds) LinearReader samples the selected statistics. Must be a whole number.
+* `<single-graph|multiple-graphs>` - tells LinearReader whether to graph all stats included in the command on one graph, or whether to give each stat its own file. Only matters if more than one stat is being graphed but is always required, even if only one stat is being graphed.
+* `<stat> [stat2 ...]` - select which stat(s) from the list to graph. Most statistics shown by the `bench` and `health` commands can be graphed.
+
+Running `graph status` will show the current recording status.
 #### `pins`
 Lists all current regions pinned in the cache. See the [Features](https://github.com/Bugfunbug/LinearReader/wiki/Features#pinning) page for more details.
 #### `verify`
@@ -92,3 +106,10 @@ Running this command syncs all backup files to the current region files. Since i
 
 #### `export-mca`
 Running `export-mca start` begins exporting all `.linear` files in Minecraft's `.mca` format to a folder next to the world folder. Running `export-mca stop` will stop it. Already-exported files are skipped if exporting is restarted later.. Run `export-mca` to see the status of the export process.
+
+#### `voxy-compat`
+Only available on Fabric 1.21.11-26.2 when the mod "Voxy" is installed.
+
+This command essentially replaces Voxy's `import current` command, since Voxy cannot read `.linear` files. By running `voxy-compat auto`, LinearReader temporarily converts copies of the `.linear` region files into `.mca` files for Voxy to import. When it is completed LinearReader deletes all staged `.mca` files. **No conversion happens to the original `.linear` region files.**
+
+_If LinearReader says that the importing was successful but no Voxy LODs were generated, try deleting the `linearreader-voxy-compat-state.properties` file in the `region` folder and re-run `/linearreader voxy-compat auto`._

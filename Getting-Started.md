@@ -3,7 +3,6 @@ LinearReader primarily operates in the background, but there are certain things 
 # `.mca` Conversion
 If LinearReader is installed on a world with preexisting chunk files, it will convert them to `.linear` files automatically when that world is first launched (or on a server: when the server is first started). **This means that the original `.mca` files will eventually be deleted after successful conversion**, so make a backup of your `region`, `poi`, and `entities` folders (found in your world's save folder) before installing LinearReader.
 
-
 Depending on the size of the world, the conversion from `.mca` to `.linear` may take some time. LinearReader logs the conversion process, so check the logs for the conversion's current status.
 
 # Preexisting Worlds
@@ -20,7 +19,7 @@ No mod incompatibilities are currently known for LinearReader, but that doesn't 
 Mods or external tools that directly manipulate .mca region files will likely not function correctly while LinearReader is installed.
 
 ## Tested Mods
-The following are mods that were tested for incompatibilities (on Forge and Fabric for 1.20.1) and were found to work with no noticeable issues:
+The following are mods that were tested for incompatibilities (on Forge and Fabric for 1.20.1, unless otherwise stated) and were found to work with no noticeable issues:
 * Sodium/Embeddium
 * ImmediatelyFast
 * Lithium/Radium/Canary
@@ -31,6 +30,7 @@ The following are mods that were tested for incompatibilities (on Forge and Fabr
 * ModernFix
 * Xaero's World Map/Minimap
 * Distant Horizons (see [Pregen Mode](https://github.com/Bugfunbug/LinearReader/wiki/Features#pregen-mode) entry)
+* Voxy (only for Fabric 1.21.11-26.2, and only on LinearReader version 1.2.1+) (see [voxy-compat command](https://github.com/Bugfunbug/LinearReader/wiki/Commands#voxy-compat))
 * Chunky (see [Pregen Mode](https://github.com/Bugfunbug/LinearReader/wiki/Features#pregen-mode) entry)
 * Create
 * Valkyrien Skies
@@ -43,3 +43,6 @@ The following are mods that were tested for incompatibilities (on Forge and Fabr
 * Axiom
 * Mekanism
 * Applied Energistics 2
+
+Incompatible mods (that are not planned to be supported):
+* OpenCL (reportedly it causes issues, though I am unable to test it as I don't own a computer that supports it)

@@ -42,7 +42,10 @@ Recompression is designed to run more aggressively during quieter periods and mo
 Manual recompression is initiated by running `/linearreader afk-compress start`. As reflected in the command's name, it is meant to be run when the server is quiet and people are not actively playing. Manual recompression stops once the recompression has finished or once the command `/linearreader afk-compress stop` is run.
 
 ### Idle Recompressor
-After 20 minutes of no disk activity, or whatever time value is set for idleThresholdMinutes in the config, LinearReader will automatically begin recompressing all `.linear` files. If disk I/O resumes while idle recompression is running, LinearReader will cleanly stop recompression as soon as it finishes the current file, preventing partial writes or corruption.
+After 20 minutes of no disk activity, or whatever time value is set for `idleThresholdMinutes` in the config, LinearReader will automatically begin recompressing all `.linear` files. If disk I/O resumes while idle recompression is running, LinearReader will cleanly stop recompression as soon as it finishes the current file, preventing partial writes or corruption.
+
+> [!NOTE]
+> The idle recompressor requires that practically **zero** chunk disk activity is occurring. This means that the idle recompressor will basically never run on a singleplayer world, and that on dedicated servers it will only run when no players are online. Manual recompression is the best way to ensure that recompression actually happens. 
 
 # Region Cache System
 The cache stores region files in RAM for easy access. Accessing a region file from disk is significantly slower than accessing it from RAM, so if a region file is in the cache, it will have faster loading times. Since the cache keeps region files in RAM, it reduces disk I/O during gameplay and provides smoother performance under load.

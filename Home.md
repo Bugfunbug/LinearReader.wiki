@@ -11,4 +11,5 @@ This wiki contains the following pages:
 
 LinearReader is available for download on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/linearreader) and [Modrinth](https://modrinth.com/mod/linearreader).
 
-**DISCLAIMER:** I do not know how to code, nor do I have the time to learn to code. AI was used to code this mod, but I have tested and confirmed that, to my knowledge, LinearReader works as intended. Please feel free to open an issue if you have any comments/suggestions/issues/concerns.
+> [!IMPORTANT]
+> **DISCLAIMER:** I do not know how to code, nor do I have the time to learn to code. AI was used to code this mod, but I have tested and confirmed that (to my knowledge) LinearReader works as intended. Please feel free to open an issue if you have any comments, suggestions, questions, issues, or concerns.

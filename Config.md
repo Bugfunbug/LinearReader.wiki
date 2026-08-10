@@ -1,10 +1,8 @@
-LinearReader's config file can be found at `config/linearreader-server.toml`. In order for changes to take effect the server either needs to be restarted or `/reload` needs to be run.
-
-The default config values have been tuned for general use, so edits to the config may not be necessary. 
-
-Some settings interact with each other, especially cache size and flushing behavior, so keep that in mind when tuning values. 
-
-For a more in-depth explanation of all of LinearReader's features, see the [Features](https://github.com/Bugfunbug/LinearReader/wiki/Features) page.
+> [!NOTE]
+> - LinearReader's config file can be found at `config/linearreader-server.toml`. In order for changes to take effect the server either needs to be restarted or `/reload` needs to be run.  
+> - The default config values have been tuned for general use, so edits to the config may not be necessary.  
+> - Some settings interact with each other, especially cache size and flushing behavior, so keep that in mind when tuning values.  
+> - For a more in-depth explanation of all of LinearReader's features, see the [Features](https://github.com/Bugfunbug/LinearReader/wiki/Features) page.
 
 # Performance
 #### `compressionLevel`

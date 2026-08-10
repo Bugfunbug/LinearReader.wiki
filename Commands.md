@@ -4,7 +4,7 @@ All commands are run by typing `/linearreader` followed by the desired command.
 
 # Monitoring/Info Commands
 #### `cache_info`
-Returns the number of regions currently open, current number of dirty regions, and an estimate for how much RAM is currently being used by the cache.
+Returns the number of regions currently open, current number of dirty regions, and an estimate for how much RAM is currently being used by the cache.  
 For more information about the cache, see [here](https://github.com/Bugfunbug/LinearReader/wiki/Features#region-cache-system).
 #### `storage`
 Returns the number of `.linear` and `.bak` files that exist for this world, how much storage each of those takes up, and total storage used by chunk data.
@@ -91,7 +91,8 @@ Runs in the background and scans all .linear files, validates file structure and
 # Action Commands
 For more detailed information on all these features, see the [Features](https://github.com/Bugfunbug/LinearReader/wiki/Features) page of this wiki.
 
-_Some of these commands may take a while to complete._
+> [!NOTE]
+> Some of these commands may take a while to complete.
 #### `pin`/`unpin`
 Pins/unpins a region in the cache. A specific region file can be stated in the command. For example, running `pin 1 -2` would pin the region file `r.1.-2.linear`. If no specific region is stated, it will pin the region the player is located in. Pinned regions are never evicted from the resident cache unless explicitly unpinned.
 
@@ -108,8 +109,10 @@ Running this command syncs all backup files to the current region files. Since i
 Running `export-mca start` begins exporting all `.linear` files in Minecraft's `.mca` format to a folder next to the world folder. Running `export-mca stop` will stop it. Already-exported files are skipped if exporting is restarted later.. Run `export-mca` to see the status of the export process.
 
 #### `voxy-compat`
-Only available on Fabric 1.21.11-26.2 when the mod "Voxy" is installed.
+> [!IMPORTANT]
+> Only available on Fabric 1.21.11-26.2 when the mod "Voxy" is installed.
 
 This command essentially replaces Voxy's `import current` command, since Voxy cannot read `.linear` files. By running `voxy-compat auto`, LinearReader temporarily converts copies of the `.linear` region files into `.mca` files for Voxy to import. When it is completed LinearReader deletes all staged `.mca` files. **No conversion happens to the original `.linear` region files.**
 
-_If LinearReader says that the importing was successful but no Voxy LODs were generated, try deleting the `linearreader-voxy-compat-state.properties` file in the `region` folder and re-run `/linearreader voxy-compat auto`._
+> [!TIP]
+> If LinearReader says that the importing was successful but no Voxy LODs were generated, try deleting the `linearreader-voxy-compat-state.properties` file in the `region` folder and re-run `/linearreader voxy-compat auto`.

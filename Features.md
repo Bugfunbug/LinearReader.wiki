@@ -1,5 +1,5 @@
 # Region Format Replacement
-This is LinearReader's main method of reducing a world's size. The `.linear` file format (created by [xymb-endcrystalme](https://github.com/xymb-endcrystalme), you can find their GitHub repo [here](https://github.com/xymb-endcrystalme/LinearRegionFileFormatTools)) uses Zstd to optimize the region files on the disk because Zstd compresses better than Zlib, (what Minecraft uses for their Anvil file format).
+This is LinearReader's main method of reducing a world's size. The `.linear` file format (created by [xymb-endcrystalme](https://github.com/xymb-endcrystalme), you can find their GitHub repo [here](https://github.com/xymb-endcrystalme/LinearRegionFileFormatTools)) uses Zstd to optimize the region files on the disk because Zstd compresses better than Zlib (which is what Minecraft uses for its Anvil file format).
 > [!NOTE]
 > The region files are the files stored in the `region`, `entities`, and `poi` folders in a world's save folder and in the `DIM-1` and `DIM1` folders.  
 Or, for newer Minecraft versions, the region files are stored in the `overworld`, `the_nether`, and `the_end` folders in the `dimensions/minecraft` directory in the world's save file. 

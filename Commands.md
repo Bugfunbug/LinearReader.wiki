@@ -107,7 +107,7 @@ Running this command does a dry-run of all region files, and determines which ca
 Running this command syncs all backup files to the current region files. Since it edits files, it does a dry-run first. To actually proceed with the backup syncing you must run `sync-backups confirm` within the configured confirmation window.
 
 #### `export-mca`
-Running `export-mca start` begins exporting all `.linear` files in Minecraft's `.mca` format to a folder next to the world folder. Running `export-mca stop` will stop it. Already-exported files are skipped if exporting is restarted later.. Run `export-mca` to see the status of the export process.
+Running `export-mca start` begins exporting all `.linear` files in Minecraft's `.mca` format to a folder next to the world folder. Running `export-mca stop` will stop it. Previously exported files are skipped if exporting is restarted later. Run `export-mca` to see the status of the export process.
 
 #### `voxy-compat`
 > [!IMPORTANT]

@@ -1,6 +1,7 @@
 LinearReader has many commands which either provide information and statistics, or perform certain actions. These commands are meant for server owners (or for use in singleplayer) and require operator level permissions to run them.
 
-All commands are run by typing `/linearreader` followed by the desired command.
+> [!IMPORTANT]
+> All commands are run by typing `/linearreader` followed by the desired command.
 
 # Monitoring/Info Commands
 #### `cache_info`

@@ -89,6 +89,19 @@ Defines the minimum percent of free memory required in order for recompression t
 Defines when LinearReader should convert all `.mca` files found in the region folders to `.linear`. If set to `true` then the bulk conversion will occur during world loading. If set to `false` then the bulk conversion will occur once the world has loaded. This should really only be set to `false` if world loading must be completed quickly, (such as if a server provider will terminate the world loading if it takes too long). Must be either `true` or `false`.
 * Default value = `true`
 
+# Chunk Pruning
+#### `pruneMaxInhabitedTimeTicks`
+Defines the maximum amount of ticks of `inhabitedTime` a chunk can have and still be able to be pruned. If the chunk's `inhabitedTime` is greater than this number, the chunk will not be pruned. Must be a whole number between 0 and 1,000,000.
+* Default value = 1200
+* Lower value = less chunks will be eligible for pruning, potentially safer
+* Higher value = more chunks will be eligible for pruning, but could possibly include some more important chunks.
+
+#### `pruneMinRegionQuietHours`
+Defines the amount of hours for which a chunk must have no writes occur in order to be eligible to be pruned. Must be a whole number between 0 and 8760.
+* Default value = 12
+* Lower value = less chunks will be eligible for pruning, potentially safer
+* Higher value = more chunks will be eligible for pruning, but could possibly include some more important chunks.
+
 # Misc
 #### `confirmWindowSeconds`
 Defines how long (in seconds) LinearReader will wait for confirmation after running the `prune-chunks` or `sync-backups` commands. Must be a whole number between `10` and `3600`.

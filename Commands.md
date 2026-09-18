@@ -1,17 +1,21 @@
-LinearReader has many commands which either provide information and statistics, or perform certain actions. These commands are meant for server owners (or for use in singleplayer) and require operator level permissions to run them.
+LinearReader has many commands which either provide information and statistics, or perform certain actions. These commands are meant for server owners or admins and therefore require operator level permissions to run them. In singleplayer, the world owner does not need to have operator permissions to run these commands, but anyone else does.
 
 > [!IMPORTANT]
 > All commands are run by typing `/linearreader` followed by the desired command.
 
 # Monitoring/Info Commands
-#### `cache_info`
+
+* ### `cache_info`
 Returns the number of regions currently open, current number of dirty regions, and an estimate for how much RAM is currently being used by the cache.  
 For more information about the cache, see [here](https://github.com/Bugfunbug/LinearReader/wiki/Features#region-cache-system).
-#### `storage`
+
+* ### `storage`
 Returns the number of `.linear` and `.bak` files that exist for this world, how much storage each of those takes up, and total storage used by chunk data.
-#### `pos`
+
+* ### `pos`
 Returns the player's current block coordinate (x, y, z), chunk coordinate (both the chunk's coordinates (i.e. 400, 400), and the player's chunk coordinates (i.e. 9, 9)), and which region file the chunk is stored in, along with whether that file is cached or not.
-#### `bench`
+
+* ### `bench`
 Benchmark collection is disabled until `bench reset` is run. Running `bench reset` also clears previous statistics and starts a new measurement window.
 
 Provides a runtime performance and storage behavior breakdown of LinearReader by providing the following information:
@@ -34,7 +38,8 @@ Provides a runtime performance and storage behavior breakdown of LinearReader by
         * A high wrapper cache rate is expected during normal gameplay since regions are kept in memory while players are nearby.
     * Resident reloads: number of regions in memory that were reloaded without being evicted.
     * Evictions: number of regions removed from memory due to cache limits.
-#### `bench debug`
+
+* ### `bench debug`
 Provides all the information from `bench`, along with detailed timing information for different phases of region loading and saving. This command is mainly intended for debugging or advanced performance analysis.
 * Additional load timing phases:
     * Read: time spent reading the `.linear` file from disk.
@@ -49,7 +54,8 @@ Provides all the information from `bench`, along with detailed timing informatio
     * Write: time spent writing the file to disk.
     * Sync: time spent waiting for the operating system to fully flush data to disk.
     * Rename: time spent replacing the old region file with the newly written one.
-#### health
+
+* ### health
 Displays the current state of LinearReader’s adaptive runtime policy system, including:
 * Current compression mode and load profile
 * Active compression level
@@ -62,7 +68,8 @@ Displays the current state of LinearReader’s adaptive runtime policy system, i
 * Resident cache targets and trimming statistics
 
 This command is primarily intended for diagnosing storage pressure, deferred maintenance buildup, cache pressure, or overly aggressive recompression behavior.
-#### `health debug`
+
+* ### `health debug`
 Provides all information from health, along with additional internal policy and recompressor state:
 * Last policy transition and transition reason
 * Last recompressor decision
@@ -72,7 +79,8 @@ Provides all information from health, along with additional internal policy and 
 * Internal maintenance budgets and resident cache targets
 
 This command is mainly intended for debugging or advanced tuning.
-#### `graph`
+
+* ### `graph`
 Graphs one or more of LinearReader’s benchmark statistics over time and exports the resulting graph(s) as SVG files.
 
 If benchmark collection is not already enabled, starting a graph automatically enables it and begins a new benchmark measurement window.
@@ -84,9 +92,11 @@ The `graph` command looks as follows: `graph <duration|until-stopped> <interval>
 * `<stat> [stat2 ...]` - select which stat(s) from the list to graph. Most statistics shown by the `bench` and `health` commands can be graphed.
 
 Running `graph status` will show the current recording status.
-#### `pins`
+
+* ### `pins`
 Lists all current regions pinned in the cache. See the [Features](https://github.com/Bugfunbug/LinearReader/wiki/Features#pinning) page for more details.
-#### `verify`
+
+* ### `verify`
 Runs in the background and scans all .linear files, validates file structure and checksums when present, and reports any files that show signs of corruption. This may take some time.
 
 # Action Commands
@@ -94,22 +104,28 @@ For more detailed information on all these features, see the [Features](https://
 
 > [!NOTE]
 > Some of these commands may take a while to complete.
-#### `pin`/`unpin`
+
+* ### `pin`/`unpin`
 Pins/unpins a region in the cache. A specific region file can be stated in the command. For example, running `pin 1 -2` would pin the region file `r.1.-2.linear`. If no specific region is stated, it will pin the region the player is located in. Pinned regions are never evicted from the resident cache unless explicitly unpinned.
 
-#### `afk-compress`
-Running `afk-compress start` begins recompression, and `afk-compress stop` stops it. Running just `afk-compress` will return the current status of the recompression.
+* ### `afk-compress`
+This command starts the recompressor.
+The full command looks as follows: `afk-compress <start|stop> <zstd|brotli> <dimenstion>`
 
-#### `prune-chunks`
+To run the recompressor you must choose which compression algorithm is used. You do not need to input a dimension unless you want to.
+To stop the recompressor, run `afk-compress stop`.
+To check the status of the recompressor, just run `afk-compress`.
+
+* ### `prune-chunks`
 Running this command does a dry-run of all region files, and determines which can safely be deleted or not. It will return a list of which files will be edited, and a short list of example chunks that will be deleted. In order to actually delete chunks you must run the command `prune-chunks confirm` within the configured confirmation window, otherwise the chunk pruning will be cancelled.
 
-#### `sync-backups`
+* ### `sync-backups`
 Running this command syncs all backup files to the current region files. Since it edits files, it does a dry-run first. To actually proceed with the backup syncing you must run `sync-backups confirm` within the configured confirmation window.
 
-#### `export-mca`
+* ### `export-mca`
 Running `export-mca start` begins exporting all `.linear` files in Minecraft's `.mca` format to a folder next to the world folder. Running `export-mca stop` will stop it. Previously exported files are skipped if exporting is restarted later. Run `export-mca` to see the status of the export process.
 
-#### `voxy-compat`
+* ### `voxy-compat auto`
 > [!IMPORTANT]
 > Only available on Fabric 1.21.11-26.2 when the mod "Voxy" is installed.
 

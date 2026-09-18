@@ -56,7 +56,7 @@ To check the status of the current recompression run `/linearreader afk-compress
 
 Recompression is designed to run more aggressively during quieter periods and more conservatively during sustained server load. LinearReader continuously evaluates runtime conditions and maintenance pressure in order to decide when recompression work should be performed. Since active gameplay may temporarily prioritize throughput over compression ratio, recompression is responsible for eventually bringing regions back to maximum compression density. There are two ways for recompression to be triggered:
 ### Manual Recompression
-Manual recompression is initiated by running `/linearreader afk-compress start`. As reflected in the command's name, it is meant to be run when the server is quiet and people are not actively playing. Manual recompression stops once the recompression has finished or once the command `/linearreader afk-compress stop` is run.
+Manual recompression is initiated by running `/linearreader afk-compress start` and selecting which compression algorithm to use. You may also limit the recompression to a specific dimension if desired. As reflected in the command's name, it is meant to be run when the server is quiet and people are not actively playing. Manual recompression stops once the recompression has finished or once the command `/linearreader afk-compress stop` is run.
 
 > [!TIP]
 > Manual recompression is a lot more reliable than idle recompression, as the idle recompressor adheres to very strict rules for when it may run, whereas the manual recompressor will run as soon as it is told to. To ensure that recompression actually occurs, utilize the recompressor.
@@ -168,7 +168,8 @@ Run the command `/linearreader export-mca start` to begin exporting all `.linear
 
 # Chunk Pruning
 Chunk pruning refers to the removal of effectively useless chunks that contain no meaningful data. Safety is prioritized over results when it comes to deleting chunk data, so in order for a chunk to be deleted through chunk pruning it must meet the following criteria:
-* The chunk was never entered by a player (`InhabitedTime = 0`).
+* The chunk has not been visited more than the configured amount of time.
+* The chunk has had no writes for the past configurable amount of hours.
 * The chunk contains no entities.
 * The chunk contains no block entities.
 * The chunk has no structures.
